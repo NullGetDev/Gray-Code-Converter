@@ -19,7 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp))
                     {
-                        var binary by remember { mutableStateOf("") }
+                        var binary by rememberSaveable { mutableStateOf("") }
                         val gray = binaryToGray(binary)
 
                         BinaryInputField(
