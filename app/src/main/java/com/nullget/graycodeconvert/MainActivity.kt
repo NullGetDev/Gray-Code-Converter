@@ -39,40 +39,59 @@ class MainActivity : ComponentActivity() {
         setContent {
             GrayCodeConvertTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { paddingValues ->
+
+                    // Composable which sorts children vertically
                     Column(
                         modifier = Modifier
+                            // Add padding from the Scaffold composable
                             .padding(paddingValues)
+                            // Make sure it expands to the whole screen
                             .fillMaxSize()
+                            // Add additional padding so input fields don't touch sides
                             .padding(horizontal = 16.dp, vertical = 12.dp),
+
+                        // Add space between every child
                         verticalArrangement = Arrangement.spacedBy(12.dp))
                     {
+                        // Declare variables:
+                        // Remember input and conversion mode across activity recreations and screen rotations
                         var input by rememberSaveable { mutableStateOf("") }
                         var binaryToGrayMode by rememberSaveable { mutableStateOf(true) }
+                        // Set the output to a converted input based on the conversion mode
                         val output = if (binaryToGrayMode) binaryToGray(input) else grayToBinary(input)
 
+                        // Input field (binary or gray code)
                         BinaryInputField(
+                            // Set label based on conversion mode
                             label = if (binaryToGrayMode) "Binary" else "Gray code",
                             readonly = false,
                             value = input,
+                            // Update 'input' while the user types
                             onValueChanged = { input = it },
                             modifier = Modifier.fillMaxWidth()
                         )
 
+                        // Swap button
                         IconButton(
                             onClick = {
+                                // Toggle conversion mode
                                 binaryToGrayMode = !binaryToGrayMode
                             },
+                            // Center button horizontally (needs to fill the max width first)
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .wrapContentWidth(align = Alignment.CenterHorizontally)
                         ) {
+                            // Insert vector icon
                             Icon(
                                 painter = painterResource(R.drawable.swap_vert_24px),
                                 contentDescription = "Swap fields"
                             )
                         }
 
+                        // Output field (binary or gray code)
                         BinaryInputField(
+                            // Set label based on conversion mode
                             label = if (binaryToGrayMode) "Gray code" else "Binary",
                             readonly = true,
                             value = output,
@@ -89,26 +108,34 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BinaryInputField(label: String, readonly: Boolean, value: String, onValueChanged: (String) -> Unit, modifier: Modifier)
 {
+    // Remember the text field state even after redraws
     val fieldState = rememberTextFieldState()
 
+    // Set text
     fieldState.edit {
         replace(0, length, value)
     }
 
     OutlinedTextField(
+        // Assign values
         state = fieldState,
         modifier = modifier,
         label = { Text(label) },
         readOnly = readonly,
+
+        // Automatically show the numeric keyboard on focus
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number
         ),
+
+        // Allow only '0' and '1' characters
         inputTransformation = InputTransformation {
             if (!asCharSequence().all{ it == '0' || it == '1' })
                 revertAllChanges()
         },
     )
 
+    // Call onValueChanged on any change
     LaunchedEffect(fieldState) {
         snapshotFlow { fieldState.text.toString() }
             .collect { currentText ->
@@ -119,38 +146,54 @@ fun BinaryInputField(label: String, readonly: Boolean, value: String, onValueCha
 
 fun binaryToGray(binary: String): String
 {
+    // Initialize lists
     val binaryChars: List<Char> = binary.toList()
     val grayChars: MutableList<Char> = mutableListOf()
 
+    // Return if 1 bit or none (MSB always stays the same so no need for any modification)
     if (binaryChars.count() <= 1)
         return binary
 
+    // Add the MSB which is the same as in binary
     grayChars.add(binaryChars[0])
 
+    // Loop through all characters except the first one (already handled)
     for (i in 1..<binaryChars.count())
     {
+        // XOR operation with the previous and current binary bit
         val xor = binaryChars[i-1] != binaryChars[i]
+
+        // Add 1 if XOR is true and 0 if XOR is false
         grayChars.add(if (xor) '1' else '0')
     }
 
+    // Convert character list to a string
     return grayChars.toCharArray().concatToString()
 }
 
 fun grayToBinary(gray: String): String
 {
+    // Initialize lists
     val grayChars: List<Char> = gray.toList()
     val binaryChars: MutableList<Char> = mutableListOf()
 
+    // Return if 1 bit or none (MSB always stays the same so no need for any modification)
     if (grayChars.count() <= 1)
         return gray
 
+    // Add the MSB which is the same as in gray
     binaryChars.add(grayChars[0])
 
+    // Loop through all characters except the first one (already handled)
     for (i in 1..<grayChars.count())
     {
+        // XOR operation with the previous binary and current gray bit
         val xor = binaryChars[i-1] != grayChars[i]
+
+        // Add 1 if XOR is true and 0 if XOR is false
         binaryChars.add(if (xor) '1' else '0')
     }
 
+    // Convert character list to a string
     return binaryChars.toCharArray().concatToString()
 }
