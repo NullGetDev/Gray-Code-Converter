@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -41,21 +44,29 @@ class MainActivity : ComponentActivity() {
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp))
                     {
-                        var binary by rememberSaveable { mutableStateOf("") }
-                        val gray = binaryToGray(binary)
+                        var input by rememberSaveable { mutableStateOf("") }
+                        val output = binaryToGray(input)
+                        var binaryToGrayMode by rememberSaveable { mutableStateOf(true) }
 
                         BinaryInputField(
-                            label = "Binary",
+                            label = if (binaryToGrayMode) "Binary" else "Gray code",
                             readonly = false,
-                            value = binary,
-                            onValueChanged = { binary = it },
+                            value = input,
+                            onValueChanged = { input = it },
                             modifier = Modifier.fillMaxWidth()
                         )
 
+                        Button(
+                            onClick = {
+                                binaryToGrayMode = !binaryToGrayMode
+                            },
+                            modifier = Modifier.fillMaxWidth().wrapContentWidth(align = Alignment.CenterHorizontally)
+                        ) { Text("Swap") }
+
                         BinaryInputField(
-                            label = "Gray code",
+                            label = if (binaryToGrayMode) "Gray code" else "Binary",
                             readonly = true,
-                            value = gray,
+                            value = output,
                             onValueChanged = {},
                             modifier = Modifier.fillMaxWidth()
                         )
