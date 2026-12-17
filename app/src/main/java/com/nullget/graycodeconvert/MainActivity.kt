@@ -39,7 +39,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             GrayCodeConvertTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { paddingValues ->
-
                     // Composable which sorts children vertically
                     Column(
                         modifier = Modifier
@@ -51,8 +50,8 @@ class MainActivity : ComponentActivity() {
                             .padding(horizontal = 16.dp, vertical = 12.dp),
 
                         // Add space between every child
-                        verticalArrangement = Arrangement.spacedBy(12.dp))
-                    {
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         // Declare variables:
                         // Remember input and conversion mode across activity recreations and screen rotations
                         var input by rememberSaveable { mutableStateOf("") }
@@ -106,8 +105,13 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun BinaryInputField(label: String, readonly: Boolean, value: String, onValueChanged: (String) -> Unit, modifier: Modifier)
-{
+fun BinaryInputField(
+    label: String,
+    readonly: Boolean,
+    value: String,
+    onValueChanged: (String) -> Unit,
+    modifier: Modifier
+) {
     // Remember the text field state even after redraws
     val fieldState = rememberTextFieldState()
 
@@ -130,38 +134,33 @@ fun BinaryInputField(label: String, readonly: Boolean, value: String, onValueCha
 
         // Allow only '0' and '1' characters
         inputTransformation = InputTransformation {
-            if (!asCharSequence().all{ it == '0' || it == '1' })
-                revertAllChanges()
+            if (!asCharSequence().all { it == '0' || it == '1' }) revertAllChanges()
         },
     )
 
     // Call onValueChanged on any change
     LaunchedEffect(fieldState) {
-        snapshotFlow { fieldState.text.toString() }
-            .collect { currentText ->
+        snapshotFlow { fieldState.text.toString() }.collect { currentText ->
                 onValueChanged(currentText)
             }
     }
 }
 
-fun binaryToGray(binary: String): String
-{
+fun binaryToGray(binary: String): String {
     // Initialize lists
     val binaryChars: List<Char> = binary.toList()
     val grayChars: MutableList<Char> = mutableListOf()
 
     // Return if 1 bit or none (MSB always stays the same so no need for any modification)
-    if (binaryChars.count() <= 1)
-        return binary
+    if (binaryChars.count() <= 1) return binary
 
     // Add the MSB which is the same as in binary
     grayChars.add(binaryChars[0])
 
     // Loop through all characters except the first one (already handled)
-    for (i in 1..<binaryChars.count())
-    {
+    for (i in 1..<binaryChars.count()) {
         // XOR operation with the previous and current binary bit
-        val xor = binaryChars[i-1] != binaryChars[i]
+        val xor = binaryChars[i - 1] != binaryChars[i]
 
         // Add 1 if XOR is true and 0 if XOR is false
         grayChars.add(if (xor) '1' else '0')
@@ -171,24 +170,21 @@ fun binaryToGray(binary: String): String
     return grayChars.toCharArray().concatToString()
 }
 
-fun grayToBinary(gray: String): String
-{
+fun grayToBinary(gray: String): String {
     // Initialize lists
     val grayChars: List<Char> = gray.toList()
     val binaryChars: MutableList<Char> = mutableListOf()
 
     // Return if 1 bit or none (MSB always stays the same so no need for any modification)
-    if (grayChars.count() <= 1)
-        return gray
+    if (grayChars.count() <= 1) return gray
 
     // Add the MSB which is the same as in gray
     binaryChars.add(grayChars[0])
 
     // Loop through all characters except the first one (already handled)
-    for (i in 1..<grayChars.count())
-    {
+    for (i in 1..<grayChars.count()) {
         // XOR operation with the previous binary and current gray bit
-        val xor = binaryChars[i-1] != grayChars[i]
+        val xor = binaryChars[i - 1] != grayChars[i]
 
         // Add 1 if XOR is true and 0 if XOR is false
         binaryChars.add(if (xor) '1' else '0')
