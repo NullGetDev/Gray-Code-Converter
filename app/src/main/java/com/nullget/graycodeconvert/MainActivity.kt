@@ -47,8 +47,8 @@ class MainActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.spacedBy(12.dp))
                     {
                         var input by rememberSaveable { mutableStateOf("") }
-                        val output = binaryToGray(input)
                         var binaryToGrayMode by rememberSaveable { mutableStateOf(true) }
+                        val output = if (binaryToGrayMode) binaryToGray(input) else grayToBinary(input)
 
                         BinaryInputField(
                             label = if (binaryToGrayMode) "Binary" else "Gray code",
@@ -134,4 +134,23 @@ fun binaryToGray(binary: String): String
     }
 
     return grayChars.toCharArray().concatToString()
+}
+
+fun grayToBinary(gray: String): String
+{
+    val grayChars: List<Char> = gray.toList()
+    val binaryChars: MutableList<Char> = mutableListOf()
+
+    if (grayChars.count() <= 1)
+        return gray
+
+    binaryChars.add(grayChars[0])
+
+    for (i in 1..<grayChars.count())
+    {
+        val xor = binaryChars[i-1] != grayChars[i]
+        binaryChars.add(if (xor) '1' else '0')
+    }
+
+    return binaryChars.toCharArray().concatToString()
 }
