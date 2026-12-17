@@ -16,6 +16,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -35,13 +41,23 @@ class MainActivity : ComponentActivity() {
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp))
                     {
+                        var binary by remember { mutableStateOf("") }
+                        val gray = binaryToGray(binary)
+
                         BinaryInputField(
                             label = "Binary",
-                            Modifier.fillMaxWidth()
+                            readonly = false,
+                            value = binary,
+                            onValueChanged = { binary = it },
+                            modifier = Modifier.fillMaxWidth()
                         )
+
                         BinaryInputField(
                             label = "Gray code",
-                            Modifier.fillMaxWidth()
+                            readonly = true,
+                            value = gray,
+                            onValueChanged = {},
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -51,19 +67,37 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun BinaryInputField(label: String, modifier: Modifier)
+fun BinaryInputField(label: String, readonly: Boolean, value: String, onValueChanged: (String) -> Unit, modifier: Modifier)
 {
     val fieldState = rememberTextFieldState()
+
+    fieldState.edit {
+        replace(0, length, value)
+    }
+
     OutlinedTextField(
         state = fieldState,
         modifier = modifier,
         label = { Text(label) },
+        readOnly = readonly,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number
         ),
         inputTransformation = InputTransformation {
             if (!asCharSequence().all{ it == '0' || it == '1' })
                 revertAllChanges()
-        }
+        },
     )
+
+    LaunchedEffect(fieldState) {
+        snapshotFlow { fieldState.text.toString() }
+            .collect { currentText ->
+                onValueChanged(currentText)
+            }
+    }
+}
+
+fun binaryToGray(binary: String): String
+{
+    return binary
 }
