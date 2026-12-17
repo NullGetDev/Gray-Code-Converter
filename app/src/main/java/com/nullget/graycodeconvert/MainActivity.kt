@@ -99,5 +99,19 @@ fun BinaryInputField(label: String, readonly: Boolean, value: String, onValueCha
 
 fun binaryToGray(binary: String): String
 {
-    return binary
+    val binaryChars: List<Char> = binary.toList()
+    val grayChars: MutableList<Char> = mutableListOf()
+
+    if (binaryChars.count() <= 1)
+        return binary
+
+    grayChars.add(binaryChars[0])
+
+    for (i in 1..<binaryChars.count())
+    {
+        val xor = binaryChars[i-1] != binaryChars[i]
+        grayChars.add(if (xor) '1' else '0')
+    }
+
+    return grayChars.toCharArray().concatToString()
 }
