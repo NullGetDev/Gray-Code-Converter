@@ -115,13 +115,16 @@ fun BinaryInputField(
     // Remember the text field state even after redraws
     val fieldState = rememberTextFieldState()
 
-    // Set text
-    fieldState.edit {
-        replace(0, length, value)
+    // Update the text value if it differs
+    LaunchedEffect(value) {
+        if (value != fieldState.text.toString()) {
+            fieldState.edit {
+                replace(0, length, value)
+            }
+        }
     }
 
     OutlinedTextField(
-        // Assign values
         state = fieldState,
         modifier = modifier,
         label = { Text(label) },
